@@ -8,6 +8,9 @@ main { display: grid; grid-template-columns: 380px 1fr; gap: 20px; padding: 20px
 .toolbar { display: flex; align-items: baseline; justify-content: space-between; }
 .toolbar h2 { margin: 0 0 8px; font-size: 18px; }
 #count { color: var(--muted); font-size: 14px; }
+#search { display: block; width: 100%; margin: 4px 0 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; color: inherit; }
+#search:focus { outline: none; border-color: var(--brand); }
+#no-results { margin: 8px 0; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ticket { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 10px 12px; cursor: pointer; font: inherit; }
 .ticket:hover { border-color: var(--brand); }

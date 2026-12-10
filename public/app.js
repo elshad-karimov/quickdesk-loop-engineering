@@ -2,12 +2,31 @@
 const list = document.getElementById('tickets');
 const detail = document.getElementById('detail');
 const count = document.getElementById('count');
+const search = document.getElementById('search');
+const noResults = document.getElementById('no-results');
+
+// Last tickets fetched from the API; re-filtered on every render.
+let tickets = [];
+
+// A ticket matches when every whitespace-separated word of the query appears
+// (case-insensitively, as plain text) in its subject, body or customer.
+function matches(ticket, query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const haystack = `${ticket.subject}\n${ticket.body}\n${ticket.customer}`.toLowerCase();
+  return words.every(w => haystack.includes(w));
+}
 
 async function loadTickets() {
-  const tickets = await (await fetch('/api/tickets')).json();
-  count.textContent = `${tickets.length} tickets`;
+  tickets = await (await fetch('/api/tickets')).json();
+  renderTickets();
+}
+
+function renderTickets() {
+  const shown = tickets.filter(t => matches(t, search.value));
+  count.textContent = `${shown.length} ${shown.length === 1 ? 'ticket' : 'tickets'}`;
   list.innerHTML = '';
-  for (const t of tickets) {
+  noResults.hidden = shown.length > 0;
+  for (const t of shown) {
     const li = document.createElement('li');
     li.innerHTML = `
       <button class="ticket" data-id="${t.id}">
@@ -45,4 +64,5 @@ async function showTicket(id) {
   });
 }
 
+search.addEventListener('input', renderTickets);
 loadTickets();
