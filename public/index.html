@@ -18,6 +18,12 @@
         <h2>Tickets</h2>
         <span id="count" aria-live="polite"></span>
       </div>
+      <div class="tabs" role="tablist" aria-label="Filter by status">
+        <button type="button" role="tab" data-status="" aria-selected="true">All <span class="n"></span></button>
+        <button type="button" role="tab" data-status="open" aria-selected="false">Open <span class="n"></span></button>
+        <button type="button" role="tab" data-status="pending" aria-selected="false">Pending <span class="n"></span></button>
+        <button type="button" role="tab" data-status="closed" aria-selected="false">Closed <span class="n"></span></button>
+      </div>
       <input type="search" id="search" aria-label="Search tickets" placeholder="Search tickets" autocomplete="off">
       <ul id="tickets" aria-label="Tickets"></ul>
       <p id="no-results" class="empty" hidden>No tickets match your search.</p>

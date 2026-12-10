@@ -8,10 +8,25 @@ export function createApp(db) {
   app.use(express.json());
   app.use(express.static('public'));
 
-  // List tickets, newest first.
+  // List tickets, newest first. Optional ?status= filter (case-insensitive).
   app.get('/api/tickets', (req, res) => {
-    const rows = db.prepare('SELECT * FROM tickets ORDER BY id DESC').all();
-    res.json(rows);
+    const { status } = req.query;
+    if (status === undefined) {
+      return res.json(db.prepare('SELECT * FROM tickets ORDER BY id DESC').all());
+    }
+    const wanted = typeof status === 'string' ? status.toLowerCase() : '';
+    if (!STATUSES.includes(wanted)) {
+      return res.status(400).json({ error: `status must be one of ${STATUSES.join(', ')}` });
+    }
+    res.json(db.prepare('SELECT * FROM tickets WHERE status = ? ORDER BY id DESC').all(wanted));
+  });
+
+  // How many tickets have each status. Must come before /:id.
+  app.get('/api/tickets/counts', (req, res) => {
+    const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
+    const rows = db.prepare('SELECT status, COUNT(*) AS n FROM tickets GROUP BY status').all();
+    for (const r of rows) if (r.status in counts) counts[r.status] = r.n;
+    res.json(counts);
   });
 
   // One ticket.

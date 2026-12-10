@@ -11,6 +11,11 @@ main { display: grid; grid-template-columns: 380px 1fr; gap: 20px; padding: 20px
 #search { display: block; width: 100%; margin: 4px 0 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; color: inherit; }
 #search:focus { outline: none; border-color: var(--brand); }
 #no-results { margin: 8px 0; }
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.tabs [role=tab] { font: inherit; font-size: 14px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px; cursor: pointer; color: var(--muted); }
+.tabs [role=tab]:hover { color: var(--ink); }
+.tabs [role=tab][aria-selected=true] { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+.tabs .n { display: inline-block; min-width: 1.6em; padding: 0 6px; border-radius: 999px; background: var(--line); color: var(--ink); font-size: 12px; text-align: center; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ticket { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 10px 12px; cursor: pointer; font: inherit; }
 .ticket:hover { border-color: var(--brand); }

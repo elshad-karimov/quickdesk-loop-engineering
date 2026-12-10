@@ -15,9 +15,32 @@ function matches(ticket, query) {
   const haystack = `${ticket.subject}\n${ticket.body}\n${ticket.customer}`.toLowerCase();
   return words.every(w => haystack.includes(w));
 }
+const tabs = [...document.querySelectorAll('[role=tab]')];
+let currentStatus = '';
 
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    currentStatus = tab.dataset.status;
+    for (const t of tabs) t.setAttribute('aria-selected', String(t === tab));
+    loadTickets();
+  });
+}
+
+async function loadCounts() {
+  const c = await (await fetch('/api/tickets/counts')).json();
+  const all = (c.open ?? 0) + (c.pending ?? 0) + (c.closed ?? 0);
+  for (const tab of tabs) {
+    tab.querySelector('.n').textContent = tab.dataset.status ? (c[tab.dataset.status] ?? 0) : all;
+  }
+}
+
+let loadSeq = 0;
 async function loadTickets() {
-  tickets = await (await fetch('/api/tickets')).json();
+  const seq = ++loadSeq;
+  const url = currentStatus ? `/api/tickets?status=${encodeURIComponent(currentStatus)}` : '/api/tickets';
+  const fresh = await (await fetch(url)).json();
+  if (seq !== loadSeq) return; // a newer tab click won
+  tickets = fresh;
   renderTickets();
 }
 
@@ -61,8 +84,10 @@ async function showTicket(id) {
       body: JSON.stringify({ status: e.target.value }),
     });
     loadTickets();
+    loadCounts();
   });
 }
 
 search.addEventListener('input', renderTickets);
+loadCounts();
 loadTickets();
