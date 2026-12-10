@@ -22,6 +22,12 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .subject { display: block; font-weight: 600; }
 .meta { color: var(--muted); font-size: 14px; }
 .status { font-weight: 600; text-transform: capitalize; }
+.priority { display: inline-block; padding: 0 8px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; vertical-align: 1px; }
+.priority-urgent { background: #b91c1c; color: #fff; }
+.priority-high { background: #fff; color: #92400e; border-color: #d97706; }
+.priority-normal, .priority-low { background: #f1f3f7; color: var(--muted); }
+.sla { font-size: 12px; color: var(--muted); }
+.sla-overdue { color: #b91c1c; font-weight: 600; }
 .status.open { color: #c2410c; } .status.pending { color: #a16207; } .status.closed { color: #15803d; }
 .detail { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; min-height: 300px; }
 .detail h2 { margin-top: 0; }

@@ -11,7 +11,8 @@ export function openDb(file = process.env.QUICKDESK_DB || 'data/quickdesk.db') {
       body       TEXT NOT NULL,
       customer   TEXT NOT NULL,
       status     TEXT NOT NULL DEFAULT 'open',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      priority   TEXT NOT NULL DEFAULT 'normal'
     );
     CREATE TABLE IF NOT EXISTS ticket_tags (
       ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
@@ -19,6 +20,12 @@ export function openDb(file = process.env.QUICKDESK_DB || 'data/quickdesk.db') {
       PRIMARY KEY (ticket_id, tag)
     );
   `);
+  // Databases created before priority existed: add the column once.
+  // Existing rows get the default, 'normal'.
+  const cols = db.prepare('PRAGMA table_info(tickets)').all();
+  if (!cols.some((c) => c.name === 'priority')) {
+    db.exec("ALTER TABLE tickets ADD COLUMN priority TEXT NOT NULL DEFAULT 'normal'");
+  }
   return db;
 }
 
@@ -28,8 +35,8 @@ export function seed(db, file = 'data/seed.json') {
   if (count > 0) return count;
   const rows = JSON.parse(readFileSync(file, 'utf8'));
   const insert = db.prepare(
-    'INSERT INTO tickets (subject, body, customer, status, created_at) VALUES (?, ?, ?, ?, ?)'
+    'INSERT INTO tickets (subject, body, customer, status, created_at, priority) VALUES (?, ?, ?, ?, ?, ?)'
   );
-  for (const t of rows) insert.run(t.subject, t.body, t.customer, t.status, t.created_at);
+  for (const t of rows) insert.run(t.subject, t.body, t.customer, t.status, t.created_at, t.priority ?? 'normal');
   return rows.length;
 }

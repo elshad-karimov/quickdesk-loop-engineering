@@ -4,167 +4,191 @@
     "body": "I reset my password this morning and the new one is rejected on the login page.",
     "customer": "Maya Patel",
     "status": "open",
-    "created_at": "2026-11-01 09:00:00"
+    "created_at": "2026-11-01 09:00:00",
+    "priority": "urgent"
   },
   {
     "subject": "Invoice shows the wrong amount",
     "body": "My November invoice says $129 but my plan is $99 a month.",
     "customer": "Leo Martins",
     "status": "closed",
-    "created_at": "2026-11-02 10:07:00"
+    "created_at": "2026-11-02 10:07:00",
+    "priority": "normal"
   },
   {
     "subject": "Export to CSV is empty",
     "body": "When I export my tickets to CSV the file only has the header row.",
     "customer": "Aisha Bello",
     "status": "closed",
-    "created_at": "2026-11-03 11:14:00"
+    "created_at": "2026-11-03 11:14:00",
+    "priority": "normal"
   },
   {
     "subject": "How do I add a teammate?",
     "body": "We hired a new support agent. Where do I invite them?",
     "customer": "Tom Becker",
     "status": "pending",
-    "created_at": "2026-11-04 12:21:00"
+    "created_at": "2026-11-04 12:21:00",
+    "priority": "normal"
   },
   {
     "subject": "Dark mode text is hard to read",
     "body": "In dark mode the grey labels almost disappear on the ticket page.",
     "customer": "Sofia Rossi",
     "status": "open",
-    "created_at": "2026-11-05 13:28:00"
+    "created_at": "2026-11-05 13:28:00",
+    "priority": "normal"
   },
   {
     "subject": "Refund for duplicate charge",
     "body": "I was charged twice on 2 December. Please refund one of them.",
     "customer": "Kenji Sato",
     "status": "pending",
-    "created_at": "2026-11-06 14:35:00"
+    "created_at": "2026-11-06 14:35:00",
+    "priority": "high"
   },
   {
     "subject": "Email notifications stopped",
     "body": "I no longer get an email when a customer replies.",
     "customer": "Nora Lind",
     "status": "closed",
-    "created_at": "2026-11-07 15:42:00"
+    "created_at": "2026-11-07 15:42:00",
+    "priority": "normal"
   },
   {
     "subject": "Attachment upload fails over 10 MB",
     "body": "Uploading a 12 MB PDF gives an error with no message.",
     "customer": "Omar Haddad",
     "status": "closed",
-    "created_at": "2026-11-08 16:49:00"
+    "created_at": "2026-11-08 16:49:00",
+    "priority": "normal"
   },
   {
     "subject": "Change billing email",
     "body": "Please send invoices to accounts@example.com instead.",
     "customer": "Grace Kim",
     "status": "open",
-    "created_at": "2026-11-09 09:56:00"
+    "created_at": "2026-11-09 09:56:00",
+    "priority": "normal"
   },
   {
     "subject": "Search does not find old tickets",
     "body": "Typing a customer name finds nothing, even though I know the ticket exists.",
     "customer": "Diego Alvarez",
     "status": "closed",
-    "created_at": "2026-11-10 10:03:00"
+    "created_at": "2026-11-10 10:03:00",
+    "priority": "normal"
   },
   {
     "subject": "Mobile layout cuts off buttons",
     "body": "On my phone the Reply button is hidden behind the keyboard.",
     "customer": "Hannah Weiss",
     "status": "pending",
-    "created_at": "2026-11-11 11:10:00"
+    "created_at": "2026-11-11 11:10:00",
+    "priority": "normal"
   },
   {
     "subject": "Slow page load on Mondays",
     "body": "Every Monday morning the ticket list takes 10 seconds to load.",
     "customer": "Ravi Kumar",
     "status": "pending",
-    "created_at": "2026-11-12 12:17:00"
+    "created_at": "2026-11-12 12:17:00",
+    "priority": "normal"
   },
   {
     "subject": "Need an SLA report",
     "body": "My manager wants to see how fast we answer urgent tickets.",
     "customer": "Lucy Chen",
     "status": "open",
-    "created_at": "2026-11-13 13:24:00"
+    "created_at": "2026-11-13 13:24:00",
+    "priority": "normal"
   },
   {
     "subject": "Typo in the welcome email",
     "body": "The welcome email says 'Quickdsek' in the first line.",
     "customer": "Ben Okafor",
     "status": "open",
-    "created_at": "2026-11-14 14:31:00"
+    "created_at": "2026-11-14 14:31:00",
+    "priority": "normal"
   },
   {
     "subject": "Cancel my subscription",
     "body": "We are moving to another tool. Please cancel at the end of the month.",
     "customer": "Emma Dubois",
     "status": "open",
-    "created_at": "2026-11-15 15:38:00"
+    "created_at": "2026-11-15 15:38:00",
+    "priority": "normal"
   },
   {
     "subject": "Can I merge two tickets?",
     "body": "The same customer opened two tickets about the same order.",
     "customer": "Yusuf Demir",
     "status": "open",
-    "created_at": "2026-11-16 16:45:00"
+    "created_at": "2026-11-16 16:45:00",
+    "priority": "normal"
   },
   {
     "subject": "API key not working",
     "body": "Our API key returns 401 since yesterday.",
     "customer": "Isla Novak",
     "status": "open",
-    "created_at": "2026-11-17 09:52:00"
+    "created_at": "2026-11-17 09:52:00",
+    "priority": "high"
   },
   {
     "subject": "Add a 'waiting on customer' status",
     "body": "We need a status for tickets where we wait on the customer.",
     "customer": "Marco Bianchi",
     "status": "pending",
-    "created_at": "2026-11-18 10:59:00"
+    "created_at": "2026-11-18 10:59:00",
+    "priority": "normal"
   },
   {
     "subject": "Timezone is wrong on replies",
     "body": "Reply times show UTC instead of my local time.",
     "customer": "Priya Nair",
     "status": "open",
-    "created_at": "2026-11-19 11:06:00"
+    "created_at": "2026-11-19 11:06:00",
+    "priority": "normal"
   },
   {
     "subject": "Bulk close resolved tickets",
     "body": "Is there a way to close 50 resolved tickets at once?",
     "customer": "Jonas Berg",
     "status": "open",
-    "created_at": "2026-11-20 12:13:00"
+    "created_at": "2026-11-20 12:13:00",
+    "priority": "normal"
   },
   {
     "subject": "Password rules too strict",
     "body": "The password must have 3 symbols. Customers complain.",
     "customer": "Chloe Martin",
     "status": "closed",
-    "created_at": "2026-11-21 13:20:00"
+    "created_at": "2026-11-21 13:20:00",
+    "priority": "normal"
   },
   {
     "subject": "Customer can't see my reply",
     "body": "A customer says my reply never arrived.",
     "customer": "Felix Wagner",
     "status": "pending",
-    "created_at": "2026-11-22 14:27:00"
+    "created_at": "2026-11-22 14:27:00",
+    "priority": "normal"
   },
   {
     "subject": "Two-factor login request",
     "body": "Can we turn on two-factor login for all agents?",
     "customer": "Zara Ahmed",
     "status": "open",
-    "created_at": "2026-11-23 15:34:00"
+    "created_at": "2026-11-23 15:34:00",
+    "priority": "normal"
   },
   {
     "subject": "Wrong customer name on ticket",
     "body": "Ticket shows 'Customer' instead of the real name.",
     "customer": "Sam Taylor",
     "status": "open",
-    "created_at": "2026-11-24 16:41:00"
+    "created_at": "2026-11-24 16:41:00",
+    "priority": "normal"
   }
 ]
