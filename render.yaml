@@ -1,0 +1,12 @@
+# Render Blueprint: QuickDesk on a free web service (sample data; the disk resets on restart, so it re-seeds).
+services:
+  - type: web
+    name: quickdesk
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/tickets/counts
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

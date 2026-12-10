@@ -1,0 +1,49 @@
+# The loop in CI: works one task file on a new branch and opens a PR for a human to review.
+# Optional, needs a paid key: add ANTHROPIC_API_KEY (Claude Code) or OPENAI_API_KEY (Codex) as a repo secret.
+name: loop
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task file the loop works on
+        default: TASK.md
+      agent:
+        description: claude or codex
+        default: claude
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stop early if no key is set
+        run: |
+          if [ "${{ inputs.agent }}" = "codex" ] && [ -z "$OPENAI_API_KEY" ]; then echo "No OPENAI_API_KEY secret: the loop job is optional and needs a paid key."; exit 1; fi
+          if [ "${{ inputs.agent }}" = "claude" ] && [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret: the loop job is optional and needs a paid key."; exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install the agent CLI, Playwright CLI and Chromium
+        run: |
+          if [ "${{ inputs.agent }}" = "codex" ]; then npm install -g @openai/codex; else npm install -g @anthropic-ai/claude-code; fi
+          npm install -g @playwright/cli@0.1.25
+          playwright-cli install-browser chromium --only-shell --with-deps
+      - name: Run the loop on a new branch
+        run: |
+          git config user.name "quickdesk-loop"
+          git config user.email "loop@users.noreply.github.com"
+          git switch -c "loop/${{ github.run_id }}"
+          MAX_TURNS=6 MAX_USD=3.00 ./loop.sh "${{ inputs.task }}" "${{ inputs.agent }}"
+      - name: Open a pull request for a human to review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push -u origin HEAD
+          gh pr create --fill --title "loop: ${{ inputs.task }} (${{ inputs.agent }})" --body "Opened by the loop. progress.md and the checks are in the diff. A human reviews before merge."
