@@ -1,0 +1,48 @@
+// QuickDesk front end: list tickets, show one, change its status.
+const list = document.getElementById('tickets');
+const detail = document.getElementById('detail');
+const count = document.getElementById('count');
+
+async function loadTickets() {
+  const tickets = await (await fetch('/api/tickets')).json();
+  count.textContent = `${tickets.length} tickets`;
+  list.innerHTML = '';
+  for (const t of tickets) {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <button class="ticket" data-id="${t.id}">
+        <span class="subject"></span>
+        <span class="meta"><span class="status ${t.status}">${t.status}</span> · <span class="customer"></span></span>
+      </button>`;
+    li.querySelector('.subject').textContent = t.subject;
+    li.querySelector('.customer').textContent = t.customer;
+    li.querySelector('button').addEventListener('click', () => showTicket(t.id));
+    list.append(li);
+  }
+}
+
+async function showTicket(id) {
+  const t = await (await fetch(`/api/tickets/${id}`)).json();
+  detail.innerHTML = `
+    <h2></h2>
+    <p class="meta"><span class="customer"></span> · ${t.created_at}</p>
+    <p class="body"></p>
+    <label>Status
+      <select id="status">
+        ${['open', 'pending', 'closed'].map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+    </label>`;
+  detail.querySelector('h2').textContent = t.subject;
+  detail.querySelector('.customer').textContent = t.customer;
+  detail.querySelector('.body').textContent = t.body;
+  detail.querySelector('#status').addEventListener('change', async (e) => {
+    await fetch(`/api/tickets/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: e.target.value }),
+    });
+    loadTickets();
+  });
+}
+
+loadTickets();

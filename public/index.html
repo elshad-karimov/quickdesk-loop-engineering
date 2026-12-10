@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickDesk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>QuickDesk</h1>
+    <span class="tag">Support tickets</span>
+  </header>
+  <main>
+    <section class="list">
+      <div class="toolbar">
+        <h2>Tickets</h2>
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <ul id="tickets" aria-label="Tickets"></ul>
+    </section>
+    <section class="detail" id="detail" aria-label="Ticket detail">
+      <p class="empty">Pick a ticket to read it.</p>
+    </section>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
