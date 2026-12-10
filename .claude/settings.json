@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read", "Edit", "Write", "Glob", "Grep",
+      "Bash(npm test)", "Bash(npm run seed)", "Bash(node --test:*)", "Bash(git status)", "Bash(git diff:*)", "Bash(ls:*)", "Bash(cat:*)"
+    ],
+    "deny": [
+      "Edit(checks/**)", "Write(checks/**)", "Edit(package.json)", "Edit(.claude/**)",
+      "Bash(git push:*)", "Bash(git reset:*)", "Bash(rm:*)", "Bash(npm install:*)", "Bash(curl:*)", "WebFetch"
+    ]
+  }
+}
