@@ -13,6 +13,11 @@ export function openDb(file = process.env.QUICKDESK_DB || 'data/quickdesk.db') {
       status     TEXT NOT NULL DEFAULT 'open',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS ticket_tags (
+      ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+      tag       TEXT NOT NULL,
+      PRIMARY KEY (ticket_id, tag)
+    );
   `);
   return db;
 }

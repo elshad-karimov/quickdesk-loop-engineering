@@ -2,23 +2,47 @@
 import express from 'express';
 
 const STATUSES = ['open', 'pending', 'closed'];
+const normTag = (t) => (typeof t === 'string' ? t.trim().toLowerCase() : '');
 
 export function createApp(db) {
   const app = express();
   app.use(express.json());
   app.use(express.static('public'));
 
-  // List tickets, newest first. Optional ?status= filter (case-insensitive).
+  const tagsOf = (id) =>
+    db.prepare('SELECT tag FROM ticket_tags WHERE ticket_id = ? ORDER BY rowid').all(id).map((r) => r.tag);
+  const getTicket = (id) => {
+    const row = db.prepare('SELECT * FROM tickets WHERE id = ?').get(id);
+    return row ? { ...row, tags: tagsOf(row.id) } : undefined;
+  };
+
+  // List tickets, newest first. Optional ?status= filter (case-insensitive)
+  // and ?tag= filter (only tickets with that tag).
   app.get('/api/tickets', (req, res) => {
     const { status } = req.query;
-    if (status === undefined) {
-      return res.json(db.prepare('SELECT * FROM tickets ORDER BY id DESC').all());
+    const where = [];
+    const params = [];
+    if (status !== undefined) {
+      const wanted = typeof status === 'string' ? status.toLowerCase() : '';
+      if (!STATUSES.includes(wanted)) {
+        return res.status(400).json({ error: `status must be one of ${STATUSES.join(', ')}` });
+      }
+      where.push('t.status = ?');
+      params.push(wanted);
     }
-    const wanted = typeof status === 'string' ? status.toLowerCase() : '';
-    if (!STATUSES.includes(wanted)) {
-      return res.status(400).json({ error: `status must be one of ${STATUSES.join(', ')}` });
+    const tag = normTag(req.query.tag);
+    if (tag) {
+      where.push('t.id IN (SELECT ticket_id FROM ticket_tags WHERE tag = ?)');
+      params.push(tag);
     }
-    res.json(db.prepare('SELECT * FROM tickets WHERE status = ? ORDER BY id DESC').all(wanted));
+    const sql = `SELECT t.* FROM tickets t ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY t.id DESC`;
+    const rows = db.prepare(sql).all(...params);
+    const byTicket = new Map();
+    for (const r of db.prepare('SELECT ticket_id, tag FROM ticket_tags ORDER BY rowid').all()) {
+      if (!byTicket.has(r.ticket_id)) byTicket.set(r.ticket_id, []);
+      byTicket.get(r.ticket_id).push(r.tag);
+    }
+    res.json(rows.map((r) => ({ ...r, tags: byTicket.get(r.id) ?? [] })));
   });
 
   // How many tickets have each status. Must come before /:id.
@@ -31,7 +55,7 @@ export function createApp(db) {
 
   // One ticket.
   app.get('/api/tickets/:id', (req, res) => {
-    const row = db.prepare('SELECT * FROM tickets WHERE id = ?').get(Number(req.params.id));
+    const row = getTicket(Number(req.params.id));
     if (!row) return res.status(404).json({ error: 'Ticket not found' });
     res.json(row);
   });
@@ -45,8 +69,7 @@ export function createApp(db) {
     const info = db
       .prepare('INSERT INTO tickets (subject, body, customer) VALUES (?, ?, ?)')
       .run(subject, body, customer);
-    const row = db.prepare('SELECT * FROM tickets WHERE id = ?').get(info.lastInsertRowid);
-    res.status(201).json(row);
+    res.status(201).json(getTicket(Number(info.lastInsertRowid)));
   });
 
   // Change a ticket's status.
@@ -59,7 +82,25 @@ export function createApp(db) {
       .prepare('UPDATE tickets SET status = ? WHERE id = ?')
       .run(status, Number(req.params.id));
     if (info.changes === 0) return res.status(404).json({ error: 'Ticket not found' });
-    res.json(db.prepare('SELECT * FROM tickets WHERE id = ?').get(Number(req.params.id)));
+    res.json(getTicket(Number(req.params.id)));
+  });
+
+  // Add a tag to a ticket (stored lowercase and trimmed, no duplicates).
+  app.post('/api/tickets/:id/tags', (req, res) => {
+    const id = Number(req.params.id);
+    const tag = normTag(req.body?.tag);
+    if (!tag) return res.status(400).json({ error: 'tag is required' });
+    if (!getTicket(id)) return res.status(404).json({ error: 'Ticket not found' });
+    db.prepare('INSERT OR IGNORE INTO ticket_tags (ticket_id, tag) VALUES (?, ?)').run(id, tag);
+    res.json(getTicket(id));
+  });
+
+  // Remove a tag from a ticket.
+  app.delete('/api/tickets/:id/tags/:tag', (req, res) => {
+    const id = Number(req.params.id);
+    if (!getTicket(id)) return res.status(404).json({ error: 'Ticket not found' });
+    db.prepare('DELETE FROM ticket_tags WHERE ticket_id = ? AND tag = ?').run(id, normTag(req.params.tag));
+    res.json(getTicket(id));
   });
 
   return app;

@@ -73,7 +73,28 @@ async function showTicket(id) {
       <select id="status">
         ${['open', 'pending', 'closed'].map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}
       </select>
-    </label>`;
+    </label>
+    <div class="tags-section">
+      <span class="tags-label">Tags:</span>
+      <span class="chips" role="list" aria-label="Tags"></span>
+      <input id="tag-input" type="text" placeholder="Add a tag" aria-label="Add a tag">
+    </div>`;
+  renderTags(t);
+  detail.querySelector('#tag-input').addEventListener('keydown', async (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const tag = e.target.value.trim();
+    if (!tag) return;
+    const res = await fetch(`/api/tickets/${id}/tags`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tag }),
+    });
+    if (res.ok) {
+      e.target.value = '';
+      renderTags(await res.json());
+    }
+  });
   detail.querySelector('h2').textContent = t.subject;
   detail.querySelector('.customer').textContent = t.customer;
   detail.querySelector('.body').textContent = t.body;
@@ -86,6 +107,29 @@ async function showTicket(id) {
     loadTickets();
     loadCounts();
   });
+}
+
+function renderTags(t) {
+  const chips = detail.querySelector('.chips');
+  chips.innerHTML = '';
+  for (const tag of t.tags || []) {
+    const li = document.createElement('span');
+    li.className = 'chip';
+    li.setAttribute('role', 'listitem');
+    const label = document.createElement('span');
+    label.textContent = tag;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-remove';
+    btn.textContent = '×';
+    btn.setAttribute('aria-label', `Remove tag ${tag}`);
+    btn.addEventListener('click', async () => {
+      const res = await fetch(`/api/tickets/${t.id}/tags/${encodeURIComponent(tag)}`, { method: 'DELETE' });
+      if (res.ok) renderTags(await res.json());
+    });
+    li.append(label, btn);
+    chips.append(li, ' ');
+  }
 }
 
 search.addEventListener('input', renderTickets);
