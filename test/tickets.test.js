@@ -60,3 +60,45 @@ test('rejects an unknown status', async () => {
   const res = await json('/api/tickets/2', { method: 'PATCH', body: JSON.stringify({ status: 'done' }) });
   assert.equal(res.status, 400);
 });
+
+const REQUIRED_ERROR = 'subject, body and customer are required';
+
+test('rejects blank or non-string subject, body and customer', async () => {
+  const good = { subject: 'Hi', body: 'Text', customer: 'Ann' };
+  for (const field of ['subject', 'body', 'customer']) {
+    for (const bad of ['', '   ', '\t\n ', 42, null, ['x'], { a: 1 }]) {
+      const res = await json('/api/tickets', {
+        method: 'POST',
+        body: JSON.stringify({ ...good, [field]: bad }),
+      });
+      assert.equal(res.status, 400, `${field}=${JSON.stringify(bad)}`);
+      assert.deepEqual(await res.json(), { error: REQUIRED_ERROR });
+    }
+  }
+});
+
+test('does not store a blank ticket', async () => {
+  const count = async () => (await (await json('/api/tickets')).json()).length;
+  const before = await count();
+  await json('/api/tickets', {
+    method: 'POST',
+    body: JSON.stringify({ subject: '   ', body: 'x', customer: 'y' }),
+  });
+  assert.equal(await count(), before);
+});
+
+test('stores trimmed subject and customer, body exactly as sent', async () => {
+  const res = await json('/api/tickets', {
+    method: 'POST',
+    body: JSON.stringify({ subject: '  Login broken  ', body: '\n Cannot log in \t', customer: ' Zoe Lee ' }),
+  });
+  assert.equal(res.status, 201);
+  const t = await res.json();
+  assert.equal(t.subject, 'Login broken');
+  assert.equal(t.body, '\n Cannot log in \t');
+  assert.equal(t.customer, 'Zoe Lee');
+  assert.equal(t.priority, 'normal');
+  const stored = await (await json(`/api/tickets/${t.id}`)).json();
+  assert.equal(stored.subject, 'Login broken');
+  assert.equal(stored.body, '\n Cannot log in \t');
+});

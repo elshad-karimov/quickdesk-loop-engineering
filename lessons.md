@@ -1,1 +1,3 @@
+- Bash heredocs containing JS template literals (`${...}`) get blocked by the shell guard; add code to files with the Edit tool instead.
+- Trim short identifier fields (subject, customer, tags) but store free-text fields like a ticket body exactly as sent; use the trimmed copy only for the blank check.
 - Repeated query params (?x=a&x=b) arrive as arrays in Express; the typeof-string guard turns them into a 400, so test that case for any new list filter.
