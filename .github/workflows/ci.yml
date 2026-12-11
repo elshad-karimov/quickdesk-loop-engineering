@@ -1,8 +1,11 @@
-# QuickDesk CI. Free path: unit tests + browser checks on every push and PR.
+# QuickDesk CI. Free path: unit tests + browser checks + spec validation on every push and PR, and every night.
 name: ci
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '7 2 * * *'   # every night at 02:07 UTC (a few minutes past the hour: fewer delays)
+  workflow_dispatch:      # a "Run workflow" button in the Actions tab
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -21,3 +24,7 @@ jobs:
           playwright-cli install-browser chromium --only-shell --with-deps
       - name: Browser checks (the loop's finish line)
         run: node --no-warnings --test checks/*.check.js
+      - name: Specs still valid
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: npx -y @fission-ai/openspec@2.3.0 validate --all --strict --no-interactive
