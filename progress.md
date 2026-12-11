@@ -4,3 +4,6 @@
 - Review on PR #1: body is no longer trimmed when stored (src/app.js); it's still rejected if missing, non-string or blank after trimming. subject/customer stay trimmed.
 - Updated the trimming test (renamed "stores trimmed subject and customer, body exactly as sent") to assert body '\n Cannot log in \t' is returned and stored unchanged. npm test 51/51, checks 16/16 pass.
 - Left: nothing. Ready for re-review.
+- Added ?priority= filter to GET /api/tickets in src/app.js (case-insensitive, 400 with PRIORITY_ERROR on unknown/empty/repeated, ANDs with ?status= and ?tag=, order stays id DESC).
+- Added test/priority-filter.test.js (own in-memory DB, 6 tests: each priority, case, combos, no filter, 400s).
+- npm test: 54/54 pass; checks/*.check.js: 16/16 pass. Finish line met. Left: nothing except review/commit.
