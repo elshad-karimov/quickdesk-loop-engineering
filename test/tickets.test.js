@@ -87,7 +87,7 @@ test('does not store a blank ticket', async () => {
   assert.equal(await count(), before);
 });
 
-test('stores trimmed subject, body and customer', async () => {
+test('stores trimmed subject and customer, body exactly as sent', async () => {
   const res = await json('/api/tickets', {
     method: 'POST',
     body: JSON.stringify({ subject: '  Login broken  ', body: '\n Cannot log in \t', customer: ' Zoe Lee ' }),
@@ -95,9 +95,10 @@ test('stores trimmed subject, body and customer', async () => {
   assert.equal(res.status, 201);
   const t = await res.json();
   assert.equal(t.subject, 'Login broken');
-  assert.equal(t.body, 'Cannot log in');
+  assert.equal(t.body, '\n Cannot log in \t');
   assert.equal(t.customer, 'Zoe Lee');
   assert.equal(t.priority, 'normal');
   const stored = await (await json(`/api/tickets/${t.id}`)).json();
   assert.equal(stored.subject, 'Login broken');
+  assert.equal(stored.body, '\n Cannot log in \t');
 });

@@ -1,3 +1,6 @@
 - Turn 1: POST /api/tickets now trims subject/body/customer; missing, non-string or blank -> 400 with the existing error; trimmed values are stored (src/app.js).
 - Added 3 tests to test/tickets.test.js: each field blank/non-string is rejected, a blank ticket is not stored, trimmed values are saved. npm test 51/51, checks 16/16 pass.
 - Left: nothing. Task meets the finish line; ready for review/commit.
+- Review on PR #1: body is no longer trimmed when stored (src/app.js); it's still rejected if missing, non-string or blank after trimming. subject/customer stay trimmed.
+- Updated the trimming test (renamed "stores trimmed subject and customer, body exactly as sent") to assert body '\n Cannot log in \t' is returned and stored unchanged. npm test 51/51, checks 16/16 pass.
+- Left: nothing. Ready for re-review.

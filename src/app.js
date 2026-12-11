@@ -96,12 +96,14 @@ export function createApp(db) {
 
   // Create a ticket.
   app.post('/api/tickets', (req, res) => {
-    // Trim the text fields; missing, non-string or blank after trimming is a 400.
+    // Missing, non-string or blank after trimming is a 400. subject and
+    // customer are stored trimmed; body is stored exactly as sent (it may hold
+    // stack traces or code where leading whitespace matters).
     const clean = (v) => (typeof v === 'string' ? v.trim() : '');
     const subject = clean(req.body?.subject);
-    const body = clean(req.body?.body);
     const customer = clean(req.body?.customer);
-    if (!subject || !body || !customer) {
+    const body = req.body?.body;
+    if (!subject || !clean(body) || !customer) {
       return res.status(400).json({ error: 'subject, body and customer are required' });
     }
     const priority = req.body.priority === undefined ? 'normal' : req.body.priority;
