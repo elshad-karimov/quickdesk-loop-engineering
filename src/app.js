@@ -96,7 +96,11 @@ export function createApp(db) {
 
   // Create a ticket.
   app.post('/api/tickets', (req, res) => {
-    const { subject, body, customer } = req.body ?? {};
+    // Trim the text fields; missing, non-string or blank after trimming is a 400.
+    const clean = (v) => (typeof v === 'string' ? v.trim() : '');
+    const subject = clean(req.body?.subject);
+    const body = clean(req.body?.body);
+    const customer = clean(req.body?.customer);
     if (!subject || !body || !customer) {
       return res.status(400).json({ error: 'subject, body and customer are required' });
     }
