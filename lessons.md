@@ -1,0 +1,1 @@
+- Repeated query params (?x=a&x=b) arrive as arrays in Express; the typeof-string guard turns them into a 400, so test that case for any new list filter.
