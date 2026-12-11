@@ -38,8 +38,9 @@ export function createApp(db) {
     return row ? withSla({ ...row, tags: tagsOf(row.id) }) : undefined;
   };
 
-  // List tickets, newest first. Optional ?status= filter (case-insensitive)
-  // and ?tag= filter (only tickets with that tag).
+  // List tickets, newest first. Optional ?status= and ?priority= filters
+  // (case-insensitive) and ?tag= filter (only tickets with that tag); all
+  // given filters must match.
   // This API order stays newest first (by id) regardless of priority; the UI
   // applies the priority order (urgent, high, normal, low) itself.
   app.get('/api/tickets', (req, res) => {
@@ -52,6 +53,13 @@ export function createApp(db) {
         return res.status(400).json({ error: `status must be one of ${STATUSES.join(', ')}` });
       }
       where.push('t.status = ?');
+      params.push(wanted);
+    }
+    const { priority } = req.query;
+    if (priority !== undefined) {
+      const wanted = typeof priority === 'string' ? priority.toLowerCase() : '';
+      if (!isPriority(wanted)) return res.status(400).json({ error: PRIORITY_ERROR });
+      where.push('t.priority = ?');
       params.push(wanted);
     }
     const tag = normTag(req.query.tag);

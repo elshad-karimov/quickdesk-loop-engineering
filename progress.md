@@ -1,0 +1,3 @@
+- Added ?priority= filter to GET /api/tickets in src/app.js (case-insensitive, 400 with PRIORITY_ERROR on unknown/empty/repeated, ANDs with ?status= and ?tag=, order stays id DESC).
+- Added test/priority-filter.test.js (own in-memory DB, 6 tests: each priority, case, combos, no filter, 400s).
+- npm test: 54/54 pass; checks/*.check.js: 16/16 pass. Finish line met. Left: nothing except review/commit.
